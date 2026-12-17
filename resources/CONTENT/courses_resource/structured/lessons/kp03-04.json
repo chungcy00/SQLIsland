@@ -6,101 +6,137 @@
   "conceptBlocks": [
     {
       "type": "heading",
-      "text": "什么是 LIKE 模糊匹配？",
+      "text": "模糊匹配：LIKE 和 = 有什么不同？",
       "emphasis": []
     },
     {
       "type": "paragraph",
-      "text": "文本相等比较要求字段符合指定值，而 LIKE 根据模式判断文本是否符合某种结构。",
+      "text": "在商品搜索框输入 Cream，你想看到名称里带有 Cream 的所有商品。如果写成 product_name = 'Cream'，数据库只找名称恰好是 Cream 的商品，Rose Cream、Hand Cream 都找不到。",
       "emphasis": []
     },
     {
-      "type": "list",
-      "items": [
-        "百分号 % 匹配零个或多个字符，下划线 _ 匹配恰好一个字符。",
-        "模式通常要匹配整个字符串，因此前缀搜索把百分号放在末尾，后缀搜索放在开头，包含搜索则两边都放。"
-      ]
+      "type": "paragraph",
+      "text": "LIKE 就是用来做这种“只写一部分”的查找：你写一个带通配符的模式，数据库逐行检查名称是否符合这个模式。通配符有两个，先学 %，再学 _。",
+      "emphasis": []
     },
     {
       "type": "figure",
       "ids": [
-        "kp03-04-map"
-      ]
-    },
-    {
-      "type": "table",
-      "columns": [
-        "写法",
-        "匹配什么",
-        "能匹配的例子"
-      ],
-      "rows": [
-        [
-          "abc%",
-          "以 abc 开头",
-          "abc、abcde"
-        ],
-        [
-          "%abc",
-          "以 abc 结尾",
-          "abc、xabc"
-        ],
-        [
-          "%abc%",
-          "包含 abc",
-          "abc、xabcy"
-        ],
-        [
-          "a_c",
-          "a 与 c 之间恰好一个字符",
-          "abc、a1c（不匹配 ac）"
-        ],
-        [
-          "%!_%  ESCAPE '!'",
-          "包含普通的下划线字符",
-          "a_b"
-        ]
-      ],
-      "title": "LIKE 模式的写法",
-      "caption": "% 匹配零个或多个字符，_ 匹配恰好一个字符；要找真正的 % 或 _ 必须转义。",
-      "codeColumns": [
-        0
+        "kp03-04-fuzzy"
       ]
     },
     {
       "type": "heading",
-      "text": "使用要点",
+      "text": "百分号 %：代表任意多个字符",
       "emphasis": []
     },
     {
       "type": "paragraph",
-      "text": "当业务要求找出实际包含下划线或百分号的名称时，必须把通配符转义。",
+      "text": "% 可以代表 0 个、1 个或很多个任意字符。% 放的位置不同，搜索方式也不同。注意：模式要和整个名称对得上，不是只对上一部分。",
       "emphasis": []
     },
     {
-      "type": "list",
-      "items": [
-        "本例通过 ESCAPE 指定感叹号为转义字符，!_ 表示普通下划线，!% 表示普通百分号，!! 表示感叹号本身。",
-        "大小写敏感性受数据库和排序规则影响，不能从一个本地例子推断全部数据库表现。"
+      "type": "heading",
+      "text": "前缀匹配：Rose%",
+      "emphasis": []
+    },
+    {
+      "type": "paragraph",
+      "text": "% 放在末尾：名称必须以 Rose 开头，后面是什么都可以。",
+      "emphasis": []
+    },
+    {
+      "type": "figure",
+      "ids": [
+        "kp03-04-prefix"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "后缀匹配：%Cream",
+      "emphasis": []
+    },
+    {
+      "type": "paragraph",
+      "text": "% 放在开头：名称必须以 Cream 结尾。Cream Mask 的 Cream 在开头，所以不匹配。",
+      "emphasis": []
+    },
+    {
+      "type": "figure",
+      "ids": [
+        "kp03-04-suffix"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "包含匹配：%Cream%",
+      "emphasis": []
+    },
+    {
+      "type": "paragraph",
+      "text": "两边都放 %：只要名称里任何位置出现 Cream 就匹配。商品搜索框最常用这种写法。",
+      "emphasis": []
+    },
+    {
+      "type": "figure",
+      "ids": [
+        "kp03-04-contains"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "下划线 _：恰好一个字符",
+      "emphasis": []
+    },
+    {
+      "type": "paragraph",
+      "text": "_ 代表恰好 1 个字符，不能是 0 个，也不能是 2 个。Mask_ 的意思是：Mask 后面刚好再跟 1 个字符。",
+      "emphasis": []
+    },
+    {
+      "type": "figure",
+      "ids": [
+        "kp03-04-single"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "转义：查找真正的 % 或 _",
+      "emphasis": []
+    },
+    {
+      "type": "paragraph",
+      "text": "% 和 _ 在 LIKE 里有特殊含义。想找名称里真的带下划线的商品，直接写 _ 会被当成“任意一个字符”。这时要在它前面加一个转义字符，告诉数据库“后面这个符号按普通字符处理”。",
+      "emphasis": []
+    },
+    {
+      "type": "paragraph",
+      "text": "用 ESCAPE 指定转义字符。本课用感叹号 !：!_ 表示普通的下划线，!% 表示普通的百分号，!! 表示感叹号本身。",
+      "emphasis": []
+    },
+    {
+      "type": "figure",
+      "ids": [
+        "kp03-04-escape"
       ]
     }
   ],
   "syntax": {
-    "purpose": "LIKE、通配符与转义的语法模板如下，各部分含义见下方说明。"
+    "purpose": "LIKE 的语法分两种。第一行是基础语法，直接写模式，用来做前缀、后缀、包含和单字符匹配；第二行是转义语法，多了 ESCAPE，只在要找真正的 % 或 _ 时使用。"
   },
   "dataDescriptions": {
-    "products": "共 6 行；字段：product_id、product_name、category、price、stock。"
+    "products": "共 9 行；字段：product_id（编号）、product_name（名称）、category（分类）、price（价格）、stock（库存）。"
   },
-  "problem": "商品主数据管理员需要找出名称含下划线的商品，检查是否仍有旧的命名格式。只需查找真实存在的下划线，而不是任意字符。",
+  "problem": "商品搜索框里输入 Cream，要找出名称里带有 Cream 的所有商品。用 = 只能找到名称恰好等于 Cream 的商品，所以改用 LIKE。",
   "methodBlocks": [
     {
       "type": "paragraph",
-      "text": "product_name LIKE '%!_%' 中，两侧百分号允许任意前后缀；ESCAPE '!' 让紧随其后的下划线按普通字符匹配。SELECT 返回需要核查的名称。",
+      "text": "WHERE product_name LIKE '%Cream%' 中，两边的 % 表示 Cream 前后可以有任意内容，名称里出现 Cream 就算匹配。",
       "emphasis": []
     },
     {
       "type": "paragraph",
-      "text": "主例不需要分组或替换内容，因为当前任务只要求找出记录。补充例子展示前缀匹配和错误模式的区别。",
+      "text": "ORDER BY product_id 让结果按商品编号排列，每次看到的顺序都一样。",
       "emphasis": []
     }
   ],
@@ -115,9 +151,9 @@
     {
       "kind": "fragment",
       "title": "筛选行",
-      "sql": "WHERE product_name LIKE '%!_%' ESCAPE '!'",
-      "purpose": "找出名称里含有真正下划线字符的商品。",
-      "reason": "_ 在 LIKE 里本来表示“任意一个字符”；写成 !_ 并用 ESCAPE '!' 声明感叹号是转义字符，下划线才被当作普通字符；两头的 % 表示前后可以有任意内容。"
+      "sql": "WHERE product_name LIKE '%Cream%'",
+      "purpose": "只留下名称里含 Cream 的商品。",
+      "reason": "LIKE 按模式找文本；两边的 % 表示 Cream 前后可以有任意内容。"
     },
     {
       "kind": "fragment",
@@ -129,14 +165,14 @@
     {
       "kind": "fragment",
       "title": "排序",
-      "sql": "ORDER BY product_name DESC;",
-      "purpose": "按名称倒序排列。",
+      "sql": "ORDER BY product_id;",
+      "purpose": "按商品编号从小到大排列。",
       "reason": "没有 ORDER BY 时数据库不保证行的顺序，写出来才能让输出顺序固定。"
     }
   ],
   "completeCode": {
-    "mysqlSql": "SELECT product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!' ORDER BY product_name DESC;",
-    "sqliteSql": "SELECT product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!' ORDER BY product_name DESC;"
+    "mysqlSql": "SELECT product_name FROM products WHERE product_name LIKE '%Cream%' ORDER BY product_id;",
+    "sqliteSql": "SELECT product_name FROM products WHERE product_name LIKE '%Cream%' ORDER BY product_id;"
   },
   "expectedResult": {
     "columns": [
@@ -144,16 +180,22 @@
     ],
     "rows": [
       [
-        "Soap_1"
+        "Rose Cream"
+      ],
+      [
+        "Hand Cream"
+      ],
+      [
+        "Cream Mask"
       ]
     ],
     "status": "SQLite实际执行",
-    "orderGuaranteed": false
+    "orderGuaranteed": true
   },
   "resultBlocks": [
     {
       "type": "paragraph",
-      "text": "六个商品中仅 Soap_1 命中。未转义的下划线可以匹配任何一个字符，因此普通非空名称也可能全部命中。找到下划线不代表名称一定错误，还要核对命名规范。",
+      "text": "9 个商品里有 3 个名称带 Cream：Rose Cream、Hand Cream、Cream Mask。如果改写成 = 'Cream'，一个也找不到，因为没有商品的名称恰好是 Cream。",
       "emphasis": []
     }
   ],
@@ -163,60 +205,135 @@
       "explanationBlocks": [
         {
           "type": "paragraph",
-          "text": "找以大写 S 开头的示例名称；本数据没有大小写对立样本。",
+          "text": "% 放在末尾，找以 Rose 开头的商品。",
           "emphasis": []
         }
       ],
-      "sql": "SELECT product_name FROM products WHERE product_name LIKE 'S%' ORDER BY product_name DESC;",
+      "sql": "SELECT product_name FROM products WHERE product_name LIKE 'Rose%' ORDER BY product_id;",
       "result": {
         "columns": [
           "product_name"
         ],
         "rows": [
           [
-            "Sunscreen"
+            "Rose Cream"
           ],
           [
-            "Soap_1"
-          ],
-          [
-            "Serum"
+            "Rose Soap"
           ]
         ]
       }
     },
     {
-      "label": "错误模式对照",
+      "label": "后缀匹配",
       "explanationBlocks": [
         {
           "type": "paragraph",
-          "text": "故意不转义下划线，观察全部非空名称均被匹配。",
+          "text": "% 放在开头，找以 Cream 结尾的商品。Cream Mask 的 Cream 在开头，不会被选中。",
           "emphasis": []
         }
       ],
-      "sql": "SELECT product_name FROM products WHERE product_name LIKE '%_%' ORDER BY product_name DESC;",
+      "sql": "SELECT product_name FROM products WHERE product_name LIKE '%Cream' ORDER BY product_id;",
       "result": {
         "columns": [
           "product_name"
         ],
         "rows": [
           [
-            "Sunscreen"
+            "Rose Cream"
           ],
+          [
+            "Hand Cream"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "单字符匹配",
+      "explanationBlocks": [
+        {
+          "type": "paragraph",
+          "text": "_ 代表恰好 1 个字符：Mask1、Mask2 匹配；Mask 少一个字符、Mask10 多一个字符，都不匹配。",
+          "emphasis": []
+        }
+      ],
+      "sql": "SELECT product_name FROM products WHERE product_name LIKE 'Mask_' ORDER BY product_id;",
+      "result": {
+        "columns": [
+          "product_name"
+        ],
+        "rows": [
+          [
+            "Mask1"
+          ],
+          [
+            "Mask2"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "转义匹配",
+      "explanationBlocks": [
+        {
+          "type": "paragraph",
+          "text": "用 ESCAPE '!' 让 !_ 变成普通下划线，只找到名称里真有下划线的 Soap_1。",
+          "emphasis": []
+        }
+      ],
+      "sql": "SELECT product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!' ORDER BY product_id;",
+      "result": {
+        "columns": [
+          "product_name"
+        ],
+        "rows": [
           [
             "Soap_1"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "没有转义（对照）",
+      "explanationBlocks": [
+        {
+          "type": "paragraph",
+          "text": "不转义时 _ 是通配符，'%_%' 只要求名称至少有 1 个字符，9 个商品全部匹配。",
+          "emphasis": []
+        }
+      ],
+      "sql": "SELECT product_name FROM products WHERE product_name LIKE '%_%' ORDER BY product_id;",
+      "result": {
+        "columns": [
+          "product_name"
+        ],
+        "rows": [
+          [
+            "Rose Cream"
           ],
           [
-            "Serum"
+            "Rose Soap"
+          ],
+          [
+            "Hand Cream"
+          ],
+          [
+            "Cream Mask"
           ],
           [
             "Mask"
           ],
           [
-            "Cream"
+            "Mask1"
           ],
           [
-            "Cleanser"
+            "Mask2"
+          ],
+          [
+            "Mask10"
+          ],
+          [
+            "Soap_1"
           ]
         ]
       }
@@ -226,21 +343,21 @@
     "comparison": [
       {
         "type": "paragraph",
-        "text": "等号用于相等比较，LIKE 用于模式匹配；下划线不是默认的字面字符。",
+        "text": "= 要求整个名称完全一样；LIKE 只要名称符合模式就行，可以只写一部分。",
         "emphasis": []
       }
     ],
     "example": [
       {
         "type": "paragraph",
-        "text": "LIKE '%_%' 期待仅找到下划线。",
+        "text": "想找名称里带下划线的商品，却写成 LIKE '%_%'。",
         "emphasis": []
       }
     ],
     "reason": [
       {
         "type": "paragraph",
-        "text": "不转义时 _ 代表任意一个字符，'%_%' 实际上只要求名称至少有一个字符，几乎所有名称都会匹配，而不是只找含下划线的名称。",
+        "text": "没有转义时，_ 是“任意一个字符”，'%_%' 只要求名称至少有 1 个字符，所以 9 个商品全部匹配，并不是只找下划线。",
         "emphasis": []
       }
     ],
@@ -254,11 +371,11 @@
     "notes": [
       {
         "type": "paragraph",
-        "text": "本例匹配标点；其他文本的大小写与 Unicode 行为应在目标数据库复验。",
+        "text": "MySQL 默认用反斜杠 \\ 做转义字符，本课写 ESCAPE '!' 明确指定，MySQL 和 SQLite 都能运行。英文大小写：SQLite 的 LIKE 默认不分大小写，MySQL 是否区分取决于排序规则（本课示例按区分大小写处理），搜索英文名称前先在自己的数据库里试一下。",
         "emphasis": []
       }
     ]
   },
   "sourcePath": "source/unified73/kp03-04.json",
-  "sourceSha256": "342887eda37d05acac61997c2caf85ff0108005a0582e7cb363a43da035361cc"
+  "sourceSha256": "fdbd11f1e5e03dbee1c32ac9c05ff48fec3a6b67c7091aa5c1d301b0c48344ed"
 }

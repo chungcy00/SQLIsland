@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "kp03-04",
-  "lessonSha256": "1c6b60d97a79ad1af70a9ec8870f03cf6d2e5d90baed9146efcf205dd966fc2c",
+  "lessonSha256": "3c2ef71a2aebd3d6ee0b739966a1cf9ce8ce290cc14c850d4e83bdd718ce6821",
   "figures": [
     {
       "id": "kp03-04-clauses",
       "slot": "syntax",
       "kind": "clause-map",
       "title": "示例查询的几个部分",
-      "sql": "SELECT product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!' ORDER BY product_name DESC;",
+      "sql": "SELECT product_name FROM products WHERE product_name LIKE '%Cream%' ORDER BY product_id;",
       "parts": [
         {
           "role": "select",
@@ -25,14 +25,14 @@
         {
           "role": "where",
           "label": "筛选",
-          "sql": "WHERE product_name LIKE '%!_%' ESCAPE '!'",
-          "note": "只保留满足这个条件的行：product_name LIKE '%!_%' ESCAPE '!'。"
+          "sql": "WHERE product_name LIKE '%Cream%'",
+          "note": "只保留名称里含 Cream 的行。"
         },
         {
           "role": "order",
           "label": "排序",
-          "sql": "ORDER BY product_name DESC;",
-          "note": "按 product_name DESC 排列结果。"
+          "sql": "ORDER BY product_id;",
+          "note": "按商品编号 product_id 从小到大排列。"
         }
       ]
     },
@@ -56,41 +56,62 @@
           "rows": [
             [
               1,
-              "Mask",
+              "Rose Cream",
               "护肤品",
-              15,
-              150
+              89,
+              60
             ],
             [
               2,
-              "Serum",
-              "护肤品",
-              89,
-              40
+              "Rose Soap",
+              "日用品",
+              15,
+              120
             ],
             [
               3,
-              "Cleanser",
+              "Hand Cream",
               "护肤品",
               35,
               200
             ],
             [
               4,
-              "Cream",
-              "化妆品",
-              65,
-              180
-            ],
-            [
-              5,
-              "Sunscreen",
-              "化妆品",
+              "Cream Mask",
+              "护肤品",
               45,
               80
             ],
             [
+              5,
+              "Mask",
+              "护肤品",
+              15,
+              150
+            ],
+            [
               6,
+              "Mask1",
+              "护肤品",
+              18,
+              90
+            ],
+            [
+              7,
+              "Mask2",
+              "护肤品",
+              20,
+              70
+            ],
+            [
+              8,
+              "Mask10",
+              "护肤品",
+              25,
+              40
+            ],
+            [
+              9,
               "Soap_1",
               "日用品",
               15,
@@ -99,8 +120,8 @@
           ]
         },
         {
-          "label": "WHERE product_name LIKE '%!_%' ESCAPE '!'",
-          "sql": "SELECT * FROM products WHERE product_name LIKE '%!_%' ESCAPE '!'",
+          "label": "WHERE product_name LIKE '%Cream%'",
+          "sql": "SELECT * FROM products WHERE product_name LIKE '%Cream%'",
           "columns": [
             "product_id",
             "product_name",
@@ -110,51 +131,78 @@
           ],
           "rows": [
             [
-              6,
-              "Soap_1",
-              "日用品",
-              15,
-              0
+              1,
+              "Rose Cream",
+              "护肤品",
+              89,
+              60
+            ],
+            [
+              3,
+              "Hand Cream",
+              "护肤品",
+              35,
+              200
+            ],
+            [
+              4,
+              "Cream Mask",
+              "护肤品",
+              45,
+              80
             ]
           ]
         },
         {
           "label": "SELECT product_name",
-          "sql": "SELECT product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!'",
+          "sql": "SELECT product_name FROM products WHERE product_name LIKE '%Cream%'",
           "columns": [
             "product_name"
           ],
           "rows": [
             [
-              "Soap_1"
+              "Rose Cream"
+            ],
+            [
+              "Hand Cream"
+            ],
+            [
+              "Cream Mask"
             ]
           ]
         },
         {
-          "label": "ORDER BY product_name DESC;",
-          "sql": "SELECT product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!' ORDER BY product_name DESC;",
+          "label": "ORDER BY product_id;",
+          "sql": "SELECT product_name FROM products WHERE product_name LIKE '%Cream%' ORDER BY product_id;",
           "columns": [
             "product_name"
           ],
           "rows": [
             [
-              "Soap_1"
+              "Rose Cream"
+            ],
+            [
+              "Hand Cream"
+            ],
+            [
+              "Cream Mask"
             ]
           ]
         }
       ]
     },
     {
-      "id": "kp03-04-map",
+      "id": "kp03-04-fuzzy",
       "slot": "concept",
       "kind": "flow-map",
-      "title": "LIKE：通配符有特殊含义，找真正的 _ 要转义",
+      "title": "等号只认一模一样，LIKE 可以只写一部分",
       "variants": [
         {
-          "label": "转义（本例）",
+          "label": "等号 =",
           "stages": [
             {
-              "label": "① 处理前：products（6 行）",
+              "label": "① 逐行判断：product_name = 'Cream'",
+              "note": "= 要求整个名称一字不差。",
               "tables": [
                 {
                   "columns": [
@@ -164,28 +212,78 @@
                   "rows": [
                     [
                       1,
-                      "Mask"
+                      "Rose Cream"
                     ],
                     [
                       2,
-                      "Serum"
+                      "Rose Soap"
                     ],
                     [
                       3,
-                      "Cleanser"
+                      "Hand Cream"
                     ],
                     [
                       4,
-                      "Cream"
+                      "Cream Mask"
                     ],
                     [
                       5,
-                      "Sunscreen"
+                      "Mask"
                     ],
                     [
                       6,
+                      "Mask1"
+                    ],
+                    [
+                      7,
+                      "Mask2"
+                    ],
+                    [
+                      8,
+                      "Mask10"
+                    ],
+                    [
+                      9,
                       "Soap_1"
                     ]
+                  ],
+                  "tags": [
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "不等于 Cream · 去掉",
+                      "tone": "skip"
+                    }
                   ],
                   "source": "products",
                   "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
@@ -194,8 +292,29 @@
               ]
             },
             {
-              "label": "② 逐行匹配：LIKE '%!_%' ESCAPE '!'",
-              "via": "ESCAPE '!'：! 后面的 _ 当作普通的下划线字符，不再是通配符",
+              "label": "② 结果：0 行",
+              "via": "只留下名称恰好是 Cream 的行",
+              "tables": [
+                {
+                  "columns": [
+                    "product_id",
+                    "product_name"
+                  ],
+                  "rows": [],
+                  "sql": "SELECT product_id, product_name FROM products WHERE product_name = 'Cream' ORDER BY product_id",
+                  "ordered": true
+                }
+              ]
+            }
+          ],
+          "conclusion": "用 = 一个也找不到：没有商品叫 Cream，Rose Cream 和 Hand Cream 都不算。"
+        },
+        {
+          "label": "模糊匹配 LIKE",
+          "stages": [
+            {
+              "label": "① 逐行判断：product_name LIKE '%Cream%'",
+              "note": "只要名称里出现 Cream 就行。",
               "tables": [
                 {
                   "columns": [
@@ -205,30 +324,687 @@
                   "rows": [
                     [
                       1,
-                      "Mask"
+                      "Rose Cream"
                     ],
                     [
                       2,
-                      "Serum"
+                      "Rose Soap"
                     ],
                     [
                       3,
-                      "Cleanser"
+                      "Hand Cream"
                     ],
                     [
                       4,
-                      "Cream"
+                      "Cream Mask"
                     ],
                     [
                       5,
-                      "Sunscreen"
+                      "Mask"
                     ],
                     [
                       6,
+                      "Mask1"
+                    ],
+                    [
+                      7,
+                      "Mask2"
+                    ],
+                    [
+                      8,
+                      "Mask10"
+                    ],
+                    [
+                      9,
                       "Soap_1"
                     ]
                   ],
                   "tags": [
+                    {
+                      "text": "含 Cream · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "没有 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "含 Cream · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "含 Cream · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "没有 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "没有 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "没有 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "没有 Cream · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "没有 Cream · 去掉",
+                      "tone": "skip"
+                    }
+                  ],
+                  "source": "products",
+                  "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
+                  "ordered": true
+                }
+              ]
+            },
+            {
+              "label": "② 结果：3 行",
+              "via": "只留下名称里含 Cream 的行",
+              "tables": [
+                {
+                  "columns": [
+                    "product_id",
+                    "product_name"
+                  ],
+                  "rows": [
+                    [
+                      1,
+                      "Rose Cream"
+                    ],
+                    [
+                      3,
+                      "Hand Cream"
+                    ],
+                    [
+                      4,
+                      "Cream Mask"
+                    ]
+                  ],
+                  "sql": "SELECT product_id, product_name FROM products WHERE product_name LIKE '%Cream%' ORDER BY product_id",
+                  "ordered": true
+                }
+              ]
+            }
+          ],
+          "conclusion": "LIKE 找到 3 个带 Cream 的商品。"
+        }
+      ]
+    },
+    {
+      "id": "kp03-04-prefix",
+      "slot": "concept",
+      "kind": "flow-map",
+      "title": "Rose%：以 Rose 开头",
+      "stages": [
+        {
+          "label": "① 逐行判断：product_name LIKE 'Rose%'",
+          "note": "% 在末尾：Rose 后面可以是任何内容。",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Rose Cream"
+                ],
+                [
+                  2,
+                  "Rose Soap"
+                ],
+                [
+                  3,
+                  "Hand Cream"
+                ],
+                [
+                  4,
+                  "Cream Mask"
+                ],
+                [
+                  5,
+                  "Mask"
+                ],
+                [
+                  6,
+                  "Mask1"
+                ],
+                [
+                  7,
+                  "Mask2"
+                ],
+                [
+                  8,
+                  "Mask10"
+                ],
+                [
+                  9,
+                  "Soap_1"
+                ]
+              ],
+              "tags": [
+                {
+                  "text": "以 Rose 开头 · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "以 Rose 开头 · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "开头不是 Rose · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "开头不是 Rose · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "开头不是 Rose · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "开头不是 Rose · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "开头不是 Rose · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "开头不是 Rose · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "开头不是 Rose · 去掉",
+                  "tone": "skip"
+                }
+              ],
+              "source": "products",
+              "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "label": "② 结果：2 行",
+          "via": "留下以 Rose 开头的行",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Rose Cream"
+                ],
+                [
+                  2,
+                  "Rose Soap"
+                ]
+              ],
+              "sql": "SELECT product_id, product_name FROM products WHERE product_name LIKE 'Rose%' ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        }
+      ],
+      "conclusion": "Rose Cream、Rose Soap 都以 Rose 开头，被选中。"
+    },
+    {
+      "id": "kp03-04-suffix",
+      "slot": "concept",
+      "kind": "flow-map",
+      "title": "%Cream：以 Cream 结尾",
+      "stages": [
+        {
+          "label": "① 逐行判断：product_name LIKE '%Cream'",
+          "note": "% 在开头：Cream 前面可以是任何内容。",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Rose Cream"
+                ],
+                [
+                  2,
+                  "Rose Soap"
+                ],
+                [
+                  3,
+                  "Hand Cream"
+                ],
+                [
+                  4,
+                  "Cream Mask"
+                ],
+                [
+                  5,
+                  "Mask"
+                ],
+                [
+                  6,
+                  "Mask1"
+                ],
+                [
+                  7,
+                  "Mask2"
+                ],
+                [
+                  8,
+                  "Mask10"
+                ],
+                [
+                  9,
+                  "Soap_1"
+                ]
+              ],
+              "tags": [
+                {
+                  "text": "以 Cream 结尾 · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "结尾不是 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "以 Cream 结尾 · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "Cream 在开头 · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "结尾不是 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "结尾不是 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "结尾不是 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "结尾不是 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "结尾不是 Cream · 去掉",
+                  "tone": "skip"
+                }
+              ],
+              "source": "products",
+              "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "label": "② 结果：2 行",
+          "via": "留下以 Cream 结尾的行",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Rose Cream"
+                ],
+                [
+                  3,
+                  "Hand Cream"
+                ]
+              ],
+              "sql": "SELECT product_id, product_name FROM products WHERE product_name LIKE '%Cream' ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        }
+      ],
+      "conclusion": "Cream Mask 里虽然有 Cream，但不在结尾，所以不匹配。"
+    },
+    {
+      "id": "kp03-04-contains",
+      "slot": "concept",
+      "kind": "flow-map",
+      "title": "%Cream%：名称里包含 Cream",
+      "stages": [
+        {
+          "label": "① 逐行判断：product_name LIKE '%Cream%'",
+          "note": "两边都有 %：Cream 在开头、中间、结尾都行。",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Rose Cream"
+                ],
+                [
+                  2,
+                  "Rose Soap"
+                ],
+                [
+                  3,
+                  "Hand Cream"
+                ],
+                [
+                  4,
+                  "Cream Mask"
+                ],
+                [
+                  5,
+                  "Mask"
+                ],
+                [
+                  6,
+                  "Mask1"
+                ],
+                [
+                  7,
+                  "Mask2"
+                ],
+                [
+                  8,
+                  "Mask10"
+                ],
+                [
+                  9,
+                  "Soap_1"
+                ]
+              ],
+              "tags": [
+                {
+                  "text": "含 Cream · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "没有 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "含 Cream · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "含 Cream · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "没有 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "没有 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "没有 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "没有 Cream · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "没有 Cream · 去掉",
+                  "tone": "skip"
+                }
+              ],
+              "source": "products",
+              "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "label": "② 结果：3 行",
+          "via": "留下名称含 Cream 的行",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Rose Cream"
+                ],
+                [
+                  3,
+                  "Hand Cream"
+                ],
+                [
+                  4,
+                  "Cream Mask"
+                ]
+              ],
+              "sql": "SELECT product_id, product_name FROM products WHERE product_name LIKE '%Cream%' ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        }
+      ],
+      "conclusion": "前缀、后缀的三个商品全被找到，包含匹配范围最大。"
+    },
+    {
+      "id": "kp03-04-single",
+      "slot": "concept",
+      "kind": "flow-map",
+      "title": "Mask_：Mask 后面恰好 1 个字符",
+      "stages": [
+        {
+          "label": "① 逐行判断：product_name LIKE 'Mask_'",
+          "note": "_ 只能代表 1 个字符，不多也不少。",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Rose Cream"
+                ],
+                [
+                  2,
+                  "Rose Soap"
+                ],
+                [
+                  3,
+                  "Hand Cream"
+                ],
+                [
+                  4,
+                  "Cream Mask"
+                ],
+                [
+                  5,
+                  "Mask"
+                ],
+                [
+                  6,
+                  "Mask1"
+                ],
+                [
+                  7,
+                  "Mask2"
+                ],
+                [
+                  8,
+                  "Mask10"
+                ],
+                [
+                  9,
+                  "Soap_1"
+                ]
+              ],
+              "tags": [
+                {
+                  "text": "不是 Mask 开头 · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "不是 Mask 开头 · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "不是 Mask 开头 · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "不是 Mask 开头 · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "后面没有字符 · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "Mask 后刚好 1 个字符 · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "Mask 后刚好 1 个字符 · 留",
+                  "tone": "take"
+                },
+                {
+                  "text": "后面有 2 个字符 · 去掉",
+                  "tone": "skip"
+                },
+                {
+                  "text": "不是 Mask 开头 · 去掉",
+                  "tone": "skip"
+                }
+              ],
+              "source": "products",
+              "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "label": "② 结果：2 行",
+          "via": "留下 Mask 后面刚好 1 个字符的行",
+          "tables": [
+            {
+              "columns": [
+                "product_id",
+                "product_name"
+              ],
+              "rows": [
+                [
+                  6,
+                  "Mask1"
+                ],
+                [
+                  7,
+                  "Mask2"
+                ]
+              ],
+              "sql": "SELECT product_id, product_name FROM products WHERE product_name LIKE 'Mask_' ORDER BY product_id",
+              "ordered": true
+            }
+          ]
+        }
+      ],
+      "conclusion": "只有 Mask1、Mask2 匹配；Mask 和 Mask10 的字符数不对。"
+    },
+    {
+      "id": "kp03-04-escape",
+      "slot": "concept",
+      "kind": "flow-map",
+      "title": "加了转义，_ 才是真正的下划线",
+      "variants": [
+        {
+          "label": "有转义 ESCAPE",
+          "stages": [
+            {
+              "label": "① 逐行判断：LIKE '%!_%' ESCAPE '!'",
+              "note": "!_ 里的 _ 是普通下划线，不再是通配符。",
+              "tables": [
+                {
+                  "columns": [
+                    "product_id",
+                    "product_name"
+                  ],
+                  "rows": [
+                    [
+                      1,
+                      "Rose Cream"
+                    ],
+                    [
+                      2,
+                      "Rose Soap"
+                    ],
+                    [
+                      3,
+                      "Hand Cream"
+                    ],
+                    [
+                      4,
+                      "Cream Mask"
+                    ],
+                    [
+                      5,
+                      "Mask"
+                    ],
+                    [
+                      6,
+                      "Mask1"
+                    ],
+                    [
+                      7,
+                      "Mask2"
+                    ],
+                    [
+                      8,
+                      "Mask10"
+                    ],
+                    [
+                      9,
+                      "Soap_1"
+                    ]
+                  ],
+                  "tags": [
+                    {
+                      "text": "没有下划线 · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "没有下划线 · 去掉",
+                      "tone": "skip"
+                    },
+                    {
+                      "text": "没有下划线 · 去掉",
+                      "tone": "skip"
+                    },
                     {
                       "text": "没有下划线 · 去掉",
                       "tone": "skip"
@@ -254,36 +1030,41 @@
                       "tone": "take"
                     }
                   ],
+                  "source": "products",
                   "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
                   "ordered": true
                 }
               ]
             },
             {
-              "label": "③ 处理后：名称里真有下划线的（1 行）",
+              "label": "② 结果：1 行",
+              "via": "留下符合条件的行",
               "tables": [
                 {
                   "columns": [
+                    "product_id",
                     "product_name"
                   ],
                   "rows": [
                     [
+                      9,
                       "Soap_1"
                     ]
                   ],
-                  "sql": "SELECT product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!' ORDER BY product_name DESC;",
+                  "sql": "SELECT product_id, product_name FROM products WHERE product_name LIKE '%!_%' ESCAPE '!' ORDER BY product_id",
                   "ordered": true
                 }
               ]
             }
           ],
-          "conclusion": "转义后，只有名称里真的有“_”的 Soap_1 被找到。"
+          "conclusion": "有转义：只找到名称里真有 _ 的 Soap_1。"
         },
         {
-          "label": "不转义（对照）",
+          "label": "没有转义（对照）",
           "stages": [
             {
-              "label": "① 处理前：products（6 行）",
+              "label": "① 逐行判断：LIKE '%_%'",
+              "note": "_ 是通配符：只要名称至少有 1 个字符就匹配。",
               "tables": [
                 {
                   "columns": [
@@ -293,28 +1074,78 @@
                   "rows": [
                     [
                       1,
-                      "Mask"
+                      "Rose Cream"
                     ],
                     [
                       2,
-                      "Serum"
+                      "Rose Soap"
                     ],
                     [
                       3,
-                      "Cleanser"
+                      "Hand Cream"
                     ],
                     [
                       4,
-                      "Cream"
+                      "Cream Mask"
                     ],
                     [
                       5,
-                      "Sunscreen"
+                      "Mask"
                     ],
                     [
                       6,
+                      "Mask1"
+                    ],
+                    [
+                      7,
+                      "Mask2"
+                    ],
+                    [
+                      8,
+                      "Mask10"
+                    ],
+                    [
+                      9,
                       "Soap_1"
                     ]
+                  ],
+                  "tags": [
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    },
+                    {
+                      "text": "_ 代表任意字符 · 留",
+                      "tone": "take"
+                    }
                   ],
                   "source": "products",
                   "sql": "SELECT product_id, product_name FROM products ORDER BY product_id",
@@ -323,8 +1154,8 @@
               ]
             },
             {
-              "label": "② 逐行匹配：LIKE '%_%'（没有转义）",
-              "via": "_ 是通配符，表示“任意一个字符”：只要名称至少有 1 个字符就匹配",
+              "label": "② 结果：9 行",
+              "via": "留下符合条件的行",
               "tables": [
                 {
                   "columns": [
@@ -334,91 +1165,38 @@
                   "rows": [
                     [
                       1,
-                      "Mask"
+                      "Rose Cream"
                     ],
                     [
                       2,
-                      "Serum"
+                      "Rose Soap"
                     ],
                     [
                       3,
-                      "Cleanser"
+                      "Hand Cream"
                     ],
                     [
                       4,
-                      "Cream"
+                      "Cream Mask"
                     ],
                     [
                       5,
-                      "Sunscreen"
-                    ],
-                    [
-                      6,
-                      "Soap_1"
-                    ]
-                  ],
-                  "tags": [
-                    {
-                      "text": "_ 匹配任意一个字符 · 留",
-                      "tone": "take"
-                    },
-                    {
-                      "text": "_ 匹配任意一个字符 · 留",
-                      "tone": "take"
-                    },
-                    {
-                      "text": "_ 匹配任意一个字符 · 留",
-                      "tone": "take"
-                    },
-                    {
-                      "text": "_ 匹配任意一个字符 · 留",
-                      "tone": "take"
-                    },
-                    {
-                      "text": "_ 匹配任意一个字符 · 留",
-                      "tone": "take"
-                    },
-                    {
-                      "text": "_ 匹配任意一个字符 · 留",
-                      "tone": "take"
-                    }
-                  ],
-                  "sql": "SELECT product_id, product_name FROM products WHERE product_name LIKE '%_%' ORDER BY product_id",
-                  "ordered": true
-                }
-              ]
-            },
-            {
-              "label": "③ 处理后：全部 6 行都留下",
-              "tables": [
-                {
-                  "columns": [
-                    "product_id",
-                    "product_name"
-                  ],
-                  "rows": [
-                    [
-                      1,
                       "Mask"
                     ],
                     [
-                      2,
-                      "Serum"
-                    ],
-                    [
-                      3,
-                      "Cleanser"
-                    ],
-                    [
-                      4,
-                      "Cream"
-                    ],
-                    [
-                      5,
-                      "Sunscreen"
-                    ],
-                    [
                       6,
+                      "Mask1"
+                    ],
+                    [
+                      7,
+                      "Mask2"
+                    ],
+                    [
+                      8,
+                      "Mask10"
+                    ],
+                    [
+                      9,
                       "Soap_1"
                     ]
                   ],
@@ -428,7 +1206,7 @@
               ]
             }
           ],
-          "conclusion": "不转义时 _ 匹配任何字符，几乎所有名称都会被选中，不是想要的结果。"
+          "conclusion": "没有转义：9 个商品全部匹配，不是想要的结果。"
         }
       ]
     }
